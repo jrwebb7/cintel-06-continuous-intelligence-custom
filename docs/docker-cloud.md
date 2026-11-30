@@ -45,8 +45,8 @@ Create a file named `Dockerfile` in the project root.
 
 See the example file provided.
 
-IMPORTANT: Adjust the final command when your custom project
-entry point (the module name) differs.
+The Dockerfile installs dependencies from `uv.lock` and runs the
+onboarding portal monitor module.
 
 ## Step 2. Add a GitHub Actions Workflow
 
@@ -68,9 +68,7 @@ See the example file provided.
 You should see:
 
 ```text
-========================
-Pipeline executed successfully!
-========================
+Wrote monitoring evidence to artifacts and docs/images/onboarding-portal-monitor.png.
 ```
 
 ## Explore

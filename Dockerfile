@@ -30,19 +30,13 @@ COPY . .
 RUN pip install --no-cache-dir uv
 
 # ============================================================
-# ASSEMBLE: PREPARE PYTHON ENVIRONMENT
-# ============================================================
-# WHY: Ensure correct Python version and environment setup.
-RUN uv python pin 3.14
-
-# ============================================================
 # ASSEMBLE: INSTALL DEPENDENCIES
 # ============================================================
-# WHY: Install all required dependencies including dev and docs.
-RUN uv sync --extra dev --extra docs --upgrade
+# WHY: Use the committed lockfile and the dependency groups defined in pyproject.toml.
+RUN uv sync --locked
 
 # ============================================================
 # EXECUTE: RUN APPLICATION
 # ============================================================
-# WHY: Run the continuous intelligence pipeline module.
-CMD ["uv", "run", "python", "-m", "cintel.continuous_intelligence"]
+# WHY: Run the custom onboarding portal monitor.
+CMD ["uv", "run", "--locked", "python", "-m", "cintel.portal_monitor"]
