@@ -1,6 +1,6 @@
 # Continuous Intelligence System Assessment
 
-Continuous Intelligence | Project 06 | Example Report
+Continuous Intelligence | Project 06 | Baseline Report
 
 ## Overview
 
@@ -26,7 +26,7 @@ Each observation records:
 The dataset includes a period of elevated
 errors and response times.
 
-[View Example Dataset](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/data/system_metrics.csv)
+[View Example Dataset](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/data/system_metrics.csv)
 
 ## Methods
 
@@ -71,7 +71,7 @@ The example produces the following assessment.
 The pipeline also identifies **7 anomalous observations**
 using its individual-observation thresholds.
 
-[View System Assessment](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/artifacts/system_assessment.csv)
+[View System Assessment](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/artifacts/system_assessment.csv)
 
 ## Interpretation
 
@@ -134,9 +134,9 @@ and sufficient detail to investigate anomalous conditions.
 
 ## Project Links
 
-- [GitHub Repository](https://github.com/denisecase/cintel-06-continuous-intelligence)
-- [Example Pipeline](https://github.com/denisecase/cintel-06-continuous-intelligence/blob/main/src/cintel/continuous_intelligence.py)
-- [Results and Artifacts](https://github.com/denisecase/cintel-06-continuous-intelligence/tree/main/artifacts)
+- [GitHub Repository](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom)
+- [Example Pipeline](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/src/cintel/continuous_intelligence.py)
+- [Results and Artifacts](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/tree/main/artifacts)
 
 ## Project Resources
 

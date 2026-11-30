@@ -13,7 +13,7 @@
 # ============================================================
 
 [project]
-name = "cintel-06-continuous-intelligence"  # Usually matches repository name (use lowercase and dashes).
+name = "cintel-06-continuous-intelligence-custom"  # Usually matches repository name (use lowercase and dashes).
 readme = "README.md"
 requires-python = ">=3.14"
 version = "0.1.0"

@@ -52,10 +52,10 @@
 # ============================================================
 
 [project]
-site_name = "Docs" # CUSTOM: Set the name that appears in the browser tab.
-site_url = "https://denisecase.github.io/cintel-06-continuous-intelligence/"
-repo_url = "https://github.com/denisecase/cintel-06-continuous-intelligence"
-repo_name = "cintel-06-continuous-intelligence"
+site_name = "Continuous Intelligence Capstone" # CUSTOM: Set the name that appears in the browser tab.
+site_url = "https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/"
+repo_url = "https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom"
+repo_name = "cintel-06-continuous-intelligence-custom"
 site_description = "Project Documentation" # CUSTOM: Set the description.
 docs_dir = "docs" # source directory for documentation markdown files
 site_dir = "site" # output directory for generated site (ignored by Git; not in repo)
@@ -65,7 +65,7 @@ edit_uri = "edit/main/docs/" # "Edit this page" links (GitHub)
 [project.extra]
 # WHY: Social links provide easy access to project repositories and profiles.
 social = [
-    {icon = "fontawesome/brands/github", link = "https://github.com/denisecase/cintel-06-continuous-intelligence" },
+    {icon = "fontawesome/brands/github", link = "https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom" },
 ]
 
 [project.markdown_extensions]
