@@ -68,7 +68,11 @@ from typing import Final
 from datafun_toolkit.logger import get_logger, log_header, log_path
 import polars as pl
 
-from cintel.utils_system import design_signals, load_system_metrics
+from cintel.utils_system import (
+    compute_rolling_metrics,
+    design_signals,
+    load_system_metrics,
+)
 
 # === CONFIGURE LOGGER ===
 
@@ -82,6 +86,7 @@ ARTIFACTS_DIR: Final[Path] = ROOT_DIR / "artifacts"
 
 DATA_FILE: Final[Path] = DATA_DIR / "system_metrics.csv"
 OUTPUT_FILE: Final[Path] = ARTIFACTS_DIR / "system_assessment.csv"
+LATENCY_WINDOWS_FILE: Final[Path] = ARTIFACTS_DIR / "example_latency_windows.csv"
 
 # === DEFINE THRESHOLDS ===
 
@@ -90,6 +95,7 @@ OUTPUT_FILE: Final[Path] = ARTIFACTS_DIR / "system_assessment.csv"
 
 MAX_ERROR_RATE: Final[float] = 0.05
 MAX_AVG_LATENCY: Final[float] = 40.0
+LATENCY_WINDOW_SIZE: Final[int] = 3
 
 # === DEFINE THE MAIN FUNCTION ===
 
@@ -156,6 +162,28 @@ def main() -> None:
     )
 
     LOG.info(f"STEP 3. Anomalies detected: {anomalies_df.height}")
+
+    # Compare the same latency limit on observations and trailing windows.
+    latency_windows = (
+        compute_rolling_metrics(df, LATENCY_WINDOW_SIZE)
+        .with_row_index("observation", offset=1)
+        .with_columns(
+            pl.when(pl.col("requests_rolling_mean") > 0)
+            .then(pl.col("latency_rolling_mean") / pl.col("requests_rolling_mean"))
+            .alias("rolling_avg_latency_ms")
+        )
+        .select(
+            "observation",
+            "avg_latency_ms",
+            "rolling_avg_latency_ms",
+            (pl.col("avg_latency_ms") > MAX_AVG_LATENCY).alias("raw_latency_flag"),
+            (pl.col("rolling_avg_latency_ms") > MAX_AVG_LATENCY).alias(
+                "rolling_latency_flag"
+            ),
+        )
+    )
+    latency_windows.write_csv(LATENCY_WINDOWS_FILE, float_precision=6)
+    LOG.info("Wrote latency comparison to %s", LATENCY_WINDOWS_FILE)
 
     # ----------------------------------------------------
     # STEP 4: SUMMARIZE CURRENT SYSTEM STATE
