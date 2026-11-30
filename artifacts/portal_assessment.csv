@@ -1,0 +1,2 @@
+reference_error_rate,reference_latency_ms,monitored_windows,point_anomalies,watch_windows,degraded_windows,first_degraded_window,latest_state
+0.005410,100.118033,12,1,4,5,14,DEGRADED
