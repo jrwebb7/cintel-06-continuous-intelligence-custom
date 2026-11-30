@@ -1,220 +1,77 @@
-# cintel-06-continuous-intelligence-custom
+# Fellowship Onboarding Portal Monitor
 
 [![Python 3.14](https://img.shields.io/badge/python-3.14%2B-blue?logo=python)](pyproject.toml)
 [![CI](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml/badge.svg)](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml)
 [![Documentation](https://img.shields.io/badge/docs-site-blue?logo=github)](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
 
-[![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9)](https://docs.astral.sh/uv/)
-[![ty type checked](https://img.shields.io/badge/ty-type_checked-2F80ED)](https://docs.astral.sh/ty/)
-[![Zensical docs](https://img.shields.io/badge/Zensical-docs-purple)](https://zensical.org/)
-[![MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+James Webb (`jrwebb7`) · November 2026
 
-> Monitor system health with Python and Polars.
+Can a fellowship onboarding portal tell a short outage from a slowdown
+that needs escalation? This project uses synthetic service windows to
+combine fixed anomaly limits, per-request signals, trailing averages,
+and a reference-period comparison.
 
-## Project Overview
+## Run the monitor
 
-Author: jrwebb7
-
-Date: 2026-11
-
-The baseline pipeline measures error rates and response times from system
-logs, flags observations above the thresholds, and reports system health.
-Adapted from [Denise Case's Module 6 example](https://github.com/denisecase/cintel-06-continuous-intelligence).
-
-I plan to add rolling averages for error rate and latency, compare recent
-observations with an earlier baseline, and save flagged rows for review.
-
-The project is configured in
-[pyproject.toml](pyproject.toml).
-
-## Data
-
-The example uses system metrics from `data/`.
-
-Each observation includes:
-
-- `requests` - number of requests handled.
-- `errors` - number of failed requests.
-- `total_latency_ms` - total response time in milliseconds.
-
-The example uses stored observations to demonstrate
-an integrated monitoring assessment.
-
-## Approach
-
-The pipeline uses Polars to:
-
-1. Read system measurements.
-2. Calculate error rate and average latency.
-3. Identify signals exceeding defined thresholds.
-4. Summarize system behavior.
-5. Assign a system assessment based on the monitored signals.
-
-Explore these project components:
-
-- [pyproject.toml](pyproject.toml) - project configuration and dependencies.
-- [src/cintel/continuous_intelligence.py](src/cintel/continuous_intelligence.py) - integrated monitoring pipeline.
-- [data/](data/) - system measurements.
-- [artifacts/](artifacts/) - generated system assessment.
-- [tests/](tests/) - automated tests.
-- [.github/workflows/](.github/workflows/) - automated checks and documentation deployment.
-- [docs/](docs/) - project documentation.
-
-## Run the Project
-
-Follow the [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-to set up your machine and project environment.
-
-From a VS Code terminal in the project root:
+Install Git and uv following the [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/).
+In a terminal, run these commands from the directory where you keep
+your projects.
 
 ```shell
+git clone https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom.git
+cd cintel-06-continuous-intelligence-custom
+uv python install
 uv sync --locked
-uv run python -m cintel.continuous_intelligence
+uv run --locked python -m cintel.portal_monitor
 ```
 
-## Run the Reactive App
+The monitor reads [18 simulated five-minute windows](data/onboarding_portal_timeline.csv)
+and prints the reference metrics, alert counts, first degradation
+window, and latest state. It writes these outputs from the project root.
 
-From a VS Code terminal in the project root
-(hit CTRL + c to quit):
-
-```shell
-uv run marimo run  src/cintel/app.py
-```
+| File | Contents |
+| --- | --- |
+| [portal_monitoring.csv](artifacts/portal_monitoring.csv) | All windows with the raw and rolling signals, flags, and states |
+| [portal_alerts.csv](artifacts/portal_alerts.csv) | Windows flagged as WATCH or DEGRADED |
+| [portal_assessment.csv](artifacts/portal_assessment.csv) | One-row summary with the latest state and first degradation window |
 
 ## Results
 
-The pipeline summarizes the monitored signals
-and writes `artifacts/system_assessment.csv`.
-Review the resulting system assessment and explain
-which signals support the reported state.
+The isolated spike at window 9 reached 185 ms per request and a 6.00%
+error rate. It stayed at `WATCH` and the monitor returned to `STABLE`
+at window 12. Sustained degradation began at window 13. The monitor
+escalated to `DEGRADED` at window 14, after a second consecutive
+window with elevated latency and errors.
 
-The example classifies the system state as:
+![Line charts of latency and error rate showing a point anomaly at window 9 and sustained degradation starting at window 14.](docs/images/onboarding-portal-monitor.png)
 
-- **STABLE** - summary signals remain within the defined thresholds.
-- **DEGRADED** - one or more summary signals exceed the defined thresholds.
-
-Successful execution produces a terminal message:
+## Example and experiment
 
 ```shell
-========================
-Pipeline executed successfully!
-========================
+uv run --locked python -m cintel.continuous_intelligence
 ```
 
-A `project.log` file is created in the project root.
+This command reruns the template data and the three-observation latency
+experiment. Both latency signals flagged seven observations at 40 ms.
+The rolling signal moved the first flag from observation 30 to 31.
+See the [baseline run and experiment](docs/example-run.md) for the
+prediction, the comparison table, and the evidence CSVs.
 
-This confirms that the Python pipeline executes
-and the logging system works.
+To explore the template thresholds interactively, run
+`uv run --locked marimo run src/cintel/app.py` from the project root.
 
-## Verification
-
-Run the automated tests:
+## Verify and build
 
 ```shell
-uv run pytest
+uv run --locked python -m pytest
+uv run --locked ty check
+uv run --locked python -m zensical build
 ```
 
-## Project Documentation
+## Project links
 
-The [hosted documentation site](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
-is published using Zensical and GitHub Pages.
-
-The documentation site is used to present the project report,
-covering such sections as data, methods, results, visualizations,
-interpretation, and conclusions.
-
-## CI/CD and GitHub Actions
-
-This project includes continuous integration and continuous deployment (CI/CD)
-to check project files and publish the docs.
-GitHub Actions include:
-
-- [CI: Python and Documentation Checks](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml)
-- [CD: Documentation Deployment](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/deploy-zensical.yml)
-
-## Developer Reference
-
-Follow the
-[Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-for **detailed instructions and troubleshooting**.
-
-### Initialize and Update the Python Environment
-
-With the project open in VS Code, open a VS Code terminal.
-Paste each command and hit Enter or Return after to run it.
-
-```shell
-uv self update
-uv python pin 3.14
-uv python install
-uv lock --upgrade
-uv sync
-uv audit
-```
-
-### Set Up and Run Git Hooks
-
-Set up and run the git hooks to perform
-basic checks automatically before
-any changes get pushed to GitHub.
-
-In the VS Code terminal,
-paste each command and hit Enter or Return after to run it.
-
-```shell
-uvx prek install --force
-uvx prek update --freeze --cooldown-days 7
-
-git add -A
-uvx prek run --all-files
-# repeat if changes were made
-uvx prek run --all-files
-```
-
-### Run Common Chores
-
-Run linters, formatters, type checks, tests, and
-build the documentation.
-
-```shell
-uv run ruff check . --fix
-uv run ruff format .
-
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
-```
-
-### Git add-commit-push to GitHub
-
-After making useful changes, save your work to GitHub.
-
-```shell
-git add -A
-git commit -m "describe your changes in quotes"
-git push -u origin main
-```
-
-## Developer Notes
-
-- Use the **UP ARROW** and **DOWN ARROW** in the terminal to scroll through past commands.
-- Use `CTRL+f` to find (and replace) text within a file.
-
-## Developer Tools
-
-This project uses professional Python tools to support development,
-testing, documentation, and code quality.
-
-- [uv](https://docs.astral.sh/uv/) - Python environments and dependencies.
-- [Ruff](https://docs.astral.sh/ruff/) - Python linting and formatting, configured in [.ruff.toml](.ruff.toml).
-- [ty](https://docs.astral.sh/ty/) - Python type checking.
-- [pytest](https://docs.pytest.org/) - automated Python testing, configured in [.pytest.toml](.pytest.toml).
-- [prek](https://prek.j178.dev/) - Git hooks and automated checks, configured in [prek.toml](prek.toml).
-- [Zensical](https://zensical.org/) - project documentation, configured in [zensical.toml](zensical.toml).
-
-## Links
-
-- [Hosted Documentation](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
-- [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-- [Template citation](CITATION.cff)
-- [License](LICENSE)
+- [Published report and interpretation](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
+- [Data card and simulation design](docs/portal-data-card.md)
+- [Denise Case's Module 6 template](https://github.com/denisecase/cintel-06-continuous-intelligence)
+- [GitHub Actions](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions)
+- [AI use](AI_USE.md) and [license](LICENSE)

@@ -1,146 +1,105 @@
-# Continuous Intelligence System Assessment
+# Fellowship onboarding portal monitor
 
-Continuous Intelligence | Project 06 | Baseline Report
+James Webb (`jrwebb7`) · November 2026
 
 ## Overview
 
-This project integrates signal design,
-anomaly detection, and system assessment
-into a continuous intelligence pipeline.
-
-The objective is to transform operational measurements
-into interpretable indicators of system behavior
-and produce an overall assessment of system state.
+Fellowship onboarding can concentrate portal traffic near a deadline.
+A coordinator needs to know when a spike warrants review and when
+poor performance persists long enough to escalate. On this simulation,
+a single incident stayed at `WATCH` and a sustained slowdown reached
+`DEGRADED` on the second elevated window.
 
 ## Data
 
-The example dataset contains 60 observations
-of system activity.
+I assembled 18 simulated five-minute windows from the earlier Module 5
+portal scenarios. Windows 1–6 establish a reference. The remaining
+windows have twice the reference traffic across each six-window block
+and include an isolated incident and a longer slowdown.
+The [data card](portal-data-card.md) describes the source, fields, and
+the changes made to simulate the incident.
 
-Each observation records:
+## Methods and settings
 
-- Requests handled.
-- Errors encountered.
-- Total response time in milliseconds.
+| Earlier module | How it contributes |
+| --- | --- |
+| 02 · Anomaly detection | Flag a window if its error rate exceeds 3% or its average latency exceeds 150 ms. Preserve the flags for each signal. |
+| 03 · Signal design | Divide errors and total response time by requests to compare service quality at different traffic levels. |
+| 04 · Rolling monitoring | Combine counts and durations across the last three windows before dividing by the request count. The first two observations have no full rolling window. |
+| 05 · Drift detection | Compare each signal with the six-window reference. A worsening of more than 0.50 percentage points for errors or 10 ms for latency counts as a departure. |
 
-The dataset includes a period of elevated
-errors and response times.
+The reference is request-weighted. It uses the sum of errors and the
+sum of response time divided by the total number of requests.
+The rolling comparison uses the same weighting. For each metric,
+escalation requires the rolling value above its drift cutoff and at
+least two monitored windows in the same trailing window above that
+metric's cutoff.
 
-[View Example Dataset](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/data/system_metrics.csv)
+| State | Meaning |
+| --- | --- |
+| REFERENCE | The window contributes to the initial baseline. |
+| STABLE | The point and drift alert conditions are clear. |
+| WATCH | A point anomaly, individual departure, or rolling departure merits review. |
+| DEGRADED | A rolling departure is corroborated by at least two monitored windows for the same metric. |
 
-## Methods
+## Custom modifications
 
-The pipeline applies three analytical steps.
-
-### 1. Signal Design
-
-Raw measurements are transformed into:
-
-- Error rate: errors divided by requests.
-- Average latency: total latency divided by requests.
-
-### 2. Anomaly Detection
-
-Individual observations are flagged when:
-
-- Error rate exceeds 5%, or
-- Average latency exceeds 40 milliseconds.
-
-### 3. System Assessment
-
-The pipeline calculates mean values
-across all observations.
-
-It classifies the overall system state as:
-
-- `STABLE` when neither mean signal exceeds its threshold.
-- `DEGRADED` when either mean signal exceeds its threshold.
+The [example run and rolling latency experiment](example-run.md) records
+the course baseline and the first modification. On the original data,
+a three-observation rolling average delayed both the first and last
+latency flags by one observation. The portal monitor adds explicit
+checks for both individual anomalies and sustained drift.
 
 ## Results
 
-The example produces the following assessment.
+The six reference windows averaged **100.12 ms per request** with
+an **error rate of 0.54%**. Of 12 monitored windows, three were
+`STABLE`, four were `WATCH`, and five were `DEGRADED`. One window
+crossed the fixed point limits.
 
-| Metric               |   Result |
-| -------------------- | -------: |
-| Average requests     |   157.35 |
-| Average errors       |     4.43 |
-| Average error rate   |    2.65% |
-| Average latency      | 33.71 ms |
-| Overall system state |   STABLE |
+![Two line charts showing a point spike at window 9, recovery, and five degraded windows starting at window 14.](images/onboarding-portal-monitor.png)
 
-The pipeline also identifies **7 anomalous observations**
-using its individual-observation thresholds.
+The shaded area marks the reference. Dashed lines show each drift
+cutoff. The X marks the point anomaly and diamonds mark windows that
+satisfied the persistence rule.
 
-[View System Assessment](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/artifacts/system_assessment.csv)
+| Window | Observation | State |
+| --- | --- | --- |
+| 7–8 | Traffic increased and both rates stayed near reference. | STABLE |
+| 9 | Latency reached 185 ms per request and the error rate reached 6.00%. | WATCH |
+| 10–11 | Raw rates recovered. Window 9 still contributed to the rolling average. | WATCH |
+| 12 | The spike rolled out of the trailing window. | STABLE |
+| 13 | The sustained episode started at 125 ms per request and 2.00% errors. | WATCH |
+| 14–18 | At window 14, trailing latency reached 117.37 ms and trailing errors reached 1.52%. Both departures persisted. | DEGRADED |
 
 ## Interpretation
 
-The overall assessment is `STABLE`
-because the average error rate and latency
-remain below their configured thresholds.
+A rolling cutoff alone would have treated window 9 as elevated for
+three successive comparisons because the same spike appears in each
+overlapping window. Checking the underlying observations kept the
+incident at `WATCH`. The repeated slowdown crossed both drift cutoffs
+and reached `DEGRADED` one five-minute interval after it began.
+Every individual reading in the sustained episode stayed below both
+fixed point limits, so the reference comparison added an alert the
+fixed limits missed.
 
-However, several individual observations
-exceed the anomaly thresholds.
+## Limitations and next steps
 
-This distinction is important.
+This example has a short, simulated reference and two deliberately
+designed incidents. Its results describe how the chosen rules behave
+on this timeline. A longer evaluation could estimate false alerts
+and detection delays across typical traffic patterns. With request-level
+data, I would also check a latency percentile to see whether a minority
+of requests remain slow even when the mean looks healthy.
 
-A system may appear stable when summarized
-across an entire observation period
-while experiencing shorter episodes
-of degraded performance.
+## Verification and evidence
 
-Monitoring should consider both overall
-conditions and localized anomalies.
+The tests check that the isolated spike stays at `WATCH`, that sustained
+degradation first appears at window 14, and that an invalid zero-request
+window is rejected before the rate calculations.
 
-## Limitations
-
-The example assessment is based on aggregate
-means and fixed thresholds.
-
-It does not yet incorporate rolling-window analysis,
-reference-period drift comparisons,
-or persistent alerting.
-
-The final assessment artifact contains summary metrics
-but does not preserve the individual anomaly records.
-
-A more complete system could retain
-observation-level evidence and combine
-rolling monitoring, drift detection,
-and system-state classification.
-
-## Conclusion
-
-Continuous intelligence connects measurements,
-signals, analytical rules, and interpretation.
-
-The example demonstrates how several techniques
-can contribute to an assessment of system behavior.
-
-Its most important finding is that
-**an overall stable classification does not guarantee
-that every observation was within acceptable limits.**
-
-Effective monitoring requires both summary assessments
-and sufficient detail to investigate anomalous conditions.
-
-## Documentation Index
-
-- **Home** - this landing page
-- [**Project Instructions**](project-instructions.md)
-- [**Glossary**](glossary.md)
-- [**API**](api.md)
-- [**Reactive App**](./app/index.html)
-
-## Project Links
-
-- [GitHub Repository](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom)
-- [Example Pipeline](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/src/cintel/continuous_intelligence.py)
-- [Results and Artifacts](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/tree/main/artifacts)
-
-## Project Resources
-
-- [Project Instructions](project-instructions.md)
-- [Professional Python Guide](https://denisecase.github.io/pro-analytics-02/)
-- [Professional Python Project Explainer](https://pup-pack.github.io/professional-python-project-explainer/).
-- [Suggested Datasets](https://denisecase.github.io/pro-analytics-02/reference/datasets/cintel/)
+- [Full monitoring history](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/artifacts/portal_monitoring.csv)
+- [Flagged windows](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/artifacts/portal_alerts.csv)
+- [Overall assessment](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/blob/main/artifacts/portal_assessment.csv)
+- [GitHub repository and run instructions](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom)
+- [Course project instructions](project-instructions.md)

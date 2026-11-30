@@ -1,5 +1,9 @@
 # AI Use
 
+ChatGPT assisted with the Module 6 implementation, verification, and
+documentation. The repository includes the input data, commands, and
+outputs needed to reproduce the reported results.
+
 This repository may include work developed with assistance from AI tools,
 including editor assistants, chat systems, coding agents, or repository agents.
 
