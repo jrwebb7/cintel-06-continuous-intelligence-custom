@@ -1,27 +1,28 @@
-# cintel-06-continuous-intelligence
+# cintel-06-continuous-intelligence-custom
 
 [![Python 3.14](https://img.shields.io/badge/python-3.14%2B-blue?logo=python)](pyproject.toml)
-[![CI](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/ci-python-zensical.yml/badge.svg)](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/ci-python-zensical.yml)
-[![Documentation](https://img.shields.io/badge/docs-site-blue?logo=github)](https://denisecase.github.io/cintel-06-continuous-intelligence/)
+[![CI](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml/badge.svg)](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml)
+[![Documentation](https://img.shields.io/badge/docs-site-blue?logo=github)](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
 
 [![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9)](https://docs.astral.sh/uv/)
 [![ty type checked](https://img.shields.io/badge/ty-type_checked-2F80ED)](https://docs.astral.sh/ty/)
 [![Zensical docs](https://img.shields.io/badge/Zensical-docs-purple)](https://zensical.org/)
 [![MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-> Combine monitoring signals and anomaly detection to assess system health.
+> Monitor system health with Python and Polars.
 
 ## Project Overview
 
-Author: Denise Case
+Author: jrwebb7
 
-Date: 2026 October
+Date: 2026-11
 
-This project brings together techniques introduced
-throughout the Continuous Intelligence course.
+The baseline pipeline measures error rates and response times from system
+logs, flags observations above the thresholds, and reports system health.
+Adapted from [Denise Case's Module 6 example](https://github.com/denisecase/cintel-06-continuous-intelligence).
 
-The goal is to transform system measurements into useful signals,
-identify unusual behavior, and summarize the system's current state.
+I plan to add rolling averages for error rate and latency, compare recent
+observations with an earlier baseline, and save flagged rows for review.
 
 The project is configured in
 [pyproject.toml](pyproject.toml).
@@ -67,6 +68,7 @@ to set up your machine and project environment.
 From a VS Code terminal in the project root:
 
 ```shell
+uv sync --locked
 uv run python -m cintel.continuous_intelligence
 ```
 
@@ -114,7 +116,7 @@ uv run pytest
 
 ## Project Documentation
 
-The [hosted documentation site](https://denisecase.github.io/cintel-06-continuous-intelligence/)
+The [hosted documentation site](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
 is published using Zensical and GitHub Pages.
 
 The documentation site is used to present the project report,
@@ -127,8 +129,8 @@ This project includes continuous integration and continuous deployment (CI/CD)
 to check project files and publish the docs.
 GitHub Actions include:
 
-- [CI: Python and Documentation Checks](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/ci-python-zensical.yml)
-- [CD: Documentation Deployment](https://github.com/denisecase/cintel-06-continuous-intelligence/actions/workflows/deploy-zensical.yml)
+- [CI: Python and Documentation Checks](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/ci-python-zensical.yml)
+- [CD: Documentation Deployment](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom/actions/workflows/deploy-zensical.yml)
 
 ## Developer Reference
 
@@ -142,7 +144,6 @@ With the project open in VS Code, open a VS Code terminal.
 Paste each command and hit Enter or Return after to run it.
 
 ```shell
-uvx pup-clean --delete
 uv self update
 uv python pin 3.14
 uv python install
@@ -213,7 +214,7 @@ testing, documentation, and code quality.
 
 ## Links
 
-- [Hosted Documentation](https://denisecase.github.io/cintel-06-continuous-intelligence/)
+- [Hosted Documentation](https://jrwebb7.github.io/cintel-06-continuous-intelligence-custom/)
 - [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/)
-- [Citation](CITATION.cff)
+- [Template citation](CITATION.cff)
 - [License](LICENSE)
