@@ -6,16 +6,18 @@
 
 James Webb (`jrwebb7`) · November 2026
 
-Can a fellowship onboarding portal tell a short outage from a slowdown
-that needs escalation? This project uses synthetic service windows to
-combine fixed anomaly limits, per-request signals, trailing averages,
-and a reference-period comparison.
+Can a fellowship onboarding portal monitor distinguish an isolated spike
+from a sustained slowdown during heavier traffic? This project combines
+fixed anomaly limits, per-request signals, trailing averages, and a
+reference-period comparison on a simulated onboarding timeline.
 
 ## Run the monitor
 
-Install Git and uv following the [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/).
-In a terminal, run these commands from the directory where you keep
-your projects.
+Install Git and uv using the [Professional Python Workflow Guide](https://denisecase.github.io/pro-analytics-02/).
+Run the commands below from the directory where you keep your projects.
+If you already have a copy, open its repository root and start with
+`uv python install`. It installs the Python 3.14 version specified by the
+project. `uv sync --locked` uses the committed dependency versions.
 
 ```shell
 git clone https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom.git
@@ -25,23 +27,26 @@ uv sync --locked
 uv run --locked python -m cintel.portal_monitor
 ```
 
-The monitor reads [18 simulated five-minute windows](data/onboarding_portal_timeline.csv)
-and prints the reference metrics, alert counts, first degradation
-window, and latest state. It writes these outputs from the project root.
+The monitor reads [18 simulated five-minute windows](data/onboarding_portal_timeline.csv).
+Check that the terminal summary shows one point anomaly, four `WATCH`
+windows, and five `DEGRADED` windows. The first `DEGRADED` window is 14,
+and the latest state is `DEGRADED`. The monitor writes the following
+files from the repository root.
 
 | File | Contents |
 | --- | --- |
 | [portal_monitoring.csv](artifacts/portal_monitoring.csv) | All windows with the raw and rolling signals, flags, and states |
 | [portal_alerts.csv](artifacts/portal_alerts.csv) | Windows flagged as WATCH or DEGRADED |
 | [portal_assessment.csv](artifacts/portal_assessment.csv) | One-row summary with the latest state and first degradation window |
+| [onboarding-portal-monitor.png](docs/images/onboarding-portal-monitor.png) | Latency and error-rate chart with reference, spike, and degradation markers |
 
 ## Results
 
 The isolated spike at window 9 reached 185 ms per request and a 6.00%
-error rate. It stayed at `WATCH` and the monitor returned to `STABLE`
-at window 12. Sustained degradation began at window 13. The monitor
-escalated to `DEGRADED` at window 14, after a second consecutive
-window with elevated latency and errors.
+error rate. It stayed at `WATCH`, and the monitor returned to `STABLE`
+at window 12. The longer slowdown began at window 13 and reached
+`DEGRADED` at window 14. In the chart, the X marks the one-window
+spike and the diamonds mark when the slowdown met the escalation rule.
 
 ![Line charts of latency and error rate showing a point anomaly at window 9 and sustained degradation starting at window 14.](docs/images/onboarding-portal-monitor.png)
 

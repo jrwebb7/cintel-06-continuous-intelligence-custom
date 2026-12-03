@@ -6,9 +6,12 @@ James Webb (`jrwebb7`) · November 2026
 
 Fellowship onboarding can concentrate portal traffic near a deadline.
 A coordinator needs to know when a spike warrants review and when
-poor performance persists long enough to escalate. On this simulation,
-a single incident stayed at `WATCH` and a sustained slowdown reached
-`DEGRADED` on the second elevated window.
+poor performance persists long enough to escalate. In the simulated
+timeline, an isolated spike stayed at `WATCH` and a sustained slowdown
+reached `DEGRADED` on its second elevated window.
+
+[Run the monitor locally](https://github.com/jrwebb7/cintel-06-continuous-intelligence-custom#run-the-monitor)
+to reproduce the chart and CSVs.
 
 ## Data
 
@@ -31,9 +34,9 @@ the changes made to simulate the incident.
 The reference is request-weighted. It uses the sum of errors and the
 sum of response time divided by the total number of requests.
 The rolling comparison uses the same weighting. For each metric,
-escalation requires the rolling value above its drift cutoff and at
-least two monitored windows in the same trailing window above that
-metric's cutoff.
+escalation requires both the three-window rolling value and at least
+two of the individual monitored windows within that span to exceed the
+same drift cutoff.
 
 | State | Meaning |
 | --- | --- |
@@ -92,7 +95,20 @@ and detection delays across typical traffic patterns. With request-level
 data, I would also check a latency percentile to see whether a minority
 of requests remain slow even when the mean looks healthy.
 
-## Verification and evidence
+## Reproduce and review
+
+After setting up the environment, run the custom monitor from the
+repository root.
+
+```shell
+uv run --locked python -m cintel.portal_monitor
+```
+
+The terminal summary should report `first_degraded_window` of `14` and
+`latest_state` of `DEGRADED`. Open the chart at
+`docs/images/onboarding-portal-monitor.png` and trace windows 9–14 in the
+full monitoring history to see how the state changes as the spike clears
+and the sustained slowdown begins.
 
 The tests check that the isolated spike stays at `WATCH`, that sustained
 degradation first appears at window 14, and that an invalid zero-request
